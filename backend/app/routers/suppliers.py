@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.database import get_db
 from app.models.supplier import Supplier
+from app.models.product import Product
 from app.services.auth_service import get_current_user
 from app.models.user import User
 from pydantic import BaseModel
@@ -55,7 +56,7 @@ def update_supplier(supplier_id: int, data: SupplierCreate, db: Session = Depend
     supplier = db.query(Supplier).filter(Supplier.id == supplier_id).first()
     if not supplier:
         raise HTTPException(status_code=404, detail="Supplier not found")
-    for k, v in data.dict().items():
+    for k, v in data.model_dump().items():
         setattr(supplier, k, v)
     db.commit()
     db.refresh(supplier)
@@ -67,6 +68,9 @@ def delete_supplier(supplier_id: int, db: Session = Depends(get_db), current_use
     supplier = db.query(Supplier).filter(Supplier.id == supplier_id).first()
     if not supplier:
         raise HTTPException(status_code=404, detail="Supplier not found")
+    linked_count = db.query(Product).filter(Product.supplier_id == supplier_id).count()
+    if linked_count > 0:
+        raise HTTPException(status_code=400, detail=f"Cannot delete supplier: {linked_count} product(s) are linked to it")
     db.delete(supplier)
     db.commit()
     return {"message": "Supplier deleted"}

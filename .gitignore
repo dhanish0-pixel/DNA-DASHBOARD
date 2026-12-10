@@ -13,11 +13,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Database
-*.db
-backend/*.db
-smart_store.db
-backend/smart_store.db
+# Stale root db (active DB is backend/smart_store.db)
+/smart_store.db
+test_login.json
 
 # OS and Editor
 .DS_Store

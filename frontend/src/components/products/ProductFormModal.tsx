@@ -77,6 +77,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const profitMargin = watchSellingPrice > 0 ? ((profitPerUnit / watchSellingPrice) * 100).toFixed(1) : '0';
 
   useEffect(() => {
+    if (!isOpen) return;
     if (product) {
       reset({
         name: product.name,
@@ -109,7 +110,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setImagePreview(null);
     }
     setErrorMsg(null);
-  }, [product, isOpen, reset, categories]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product, isOpen]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -142,7 +144,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       const payload = {
         ...data,
         supplier_id: data.supplier_id ? Number(data.supplier_id) : null,
-        image_url: imagePreview || undefined,
+        image_url: imagePreview ?? null,
       };
 
       if (product) {
@@ -209,10 +211,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 accept="image/*"
                 onChange={handleImageUpload}
                 className="hidden"
-                id="product-image-upload"
+                id={`product-image-upload-${product ? product.id : 'new'}`}
               />
               <label
-                htmlFor="product-image-upload"
+                htmlFor={`product-image-upload-${product ? product.id : 'new'}`}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors shadow-xs"
               >
                 <Upload className="w-3.5 h-3.5" />

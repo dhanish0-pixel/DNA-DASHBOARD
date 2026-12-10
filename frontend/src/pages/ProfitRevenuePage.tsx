@@ -92,7 +92,7 @@ export const ProfitRevenuePage: React.FC = () => {
             Period: {summary?.date_range?.start ?? '—'} → {summary?.date_range?.end ?? '—'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-xs">
             <Calendar className="w-4 h-4 text-slate-400 ml-2" />
             {timeFrames.map((tf) => (

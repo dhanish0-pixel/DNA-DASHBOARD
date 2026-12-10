@@ -8,12 +8,17 @@ import {
   AlertTriangle,
   AlertOctagon,
   ArrowRight,
+  Menu,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardApi } from '../../api/dashboard';
 import { useAuth } from '../../context/AuthContext';
 
-export const Topbar: React.FC = () => {
+interface TopbarProps {
+  onOpenMobileMenu?: () => void;
+}
+
+export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -59,11 +64,22 @@ export const Topbar: React.FC = () => {
   };
 
   return (
-    <header className="h-18 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+    <header className="h-18 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
       {/* Title & Breadcrumb */}
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 tracking-tight">{getPageTitle()}</h1>
-        <p className="text-xs text-slate-500 font-medium hidden sm:block">House of DNA · Style runs in your DNA</p>
+      <div className="flex items-center gap-3">
+        {onOpenMobileMenu && (
+          <button
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors"
+            title="Open Menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
+        <div>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">{getPageTitle()}</h1>
+          <p className="text-xs text-slate-500 font-medium hidden sm:block">House of DNA · Style runs in your DNA</p>
+        </div>
       </div>
 
       {/* Global Actions */}
@@ -115,7 +131,7 @@ export const Topbar: React.FC = () => {
 
           {/* Notifications Flyout */}
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold text-slate-900">Stock Alerts</h3>
@@ -192,8 +208,8 @@ export const Topbar: React.FC = () => {
             className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 shrink-0"
           />
           <div className="hidden xl:block text-left">
-            <p className="text-xs font-bold text-slate-800 leading-tight">{user?.full_name || 'Alex Carter'}</p>
-            <p className="text-[10px] text-slate-400 leading-tight">apex-store.local</p>
+            <p className="text-xs font-bold text-slate-800 leading-tight">{user?.full_name || 'Store Owner'}</p>
+            <p className="text-[10px] text-slate-400 leading-tight">houseofdna.store</p>
           </div>
         </div>
       </div>

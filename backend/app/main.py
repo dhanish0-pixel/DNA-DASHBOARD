@@ -55,6 +55,12 @@ app.include_router(suppliers.router, prefix=settings.API_V1_STR)
 def on_startup():
     logger.info("Initializing House of DNA database tables...")
     init_db()
+    try:
+        from seed_data import seed_database
+        seed_database()
+        logger.info("House of DNA products and database verified successfully.")
+    except Exception as e:
+        logger.warning(f"Seed verification notice: {e}")
     logger.info("House of DNA API is running.")
 
 

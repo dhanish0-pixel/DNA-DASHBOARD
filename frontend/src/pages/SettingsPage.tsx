@@ -84,14 +84,24 @@ export function SettingsPage() {
 
   const addCategory = useMutation({
     mutationFn: (data: CategoryForm) => apiClient.post('/categories', data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['categories'] }); setCategoryModal({ open: false, editing: null }); resetCat(); showToast('Category saved!', 'success') },
-    onError: () => showToast('Failed to save category', 'error'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['categories'] })
+      qc.invalidateQueries({ queryKey: ['products'] })
+      setCategoryModal({ open: false, editing: null })
+      resetCat()
+      showToast('Category saved!', 'success')
+    },
+    onError: (err: any) => showToast(err.response?.data?.detail || 'Failed to save category', 'error'),
   })
 
   const deleteCategory = useMutation({
     mutationFn: (id: number) => apiClient.delete(`/categories/${id}`),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['categories'] }); showToast('Category deleted', 'success') },
-    onError: () => showToast('Cannot delete — category is in use', 'error'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['categories'] })
+      qc.invalidateQueries({ queryKey: ['products'] })
+      showToast('Category deleted', 'success')
+    },
+    onError: (err: any) => showToast(err.response?.data?.detail || 'Cannot delete — category is in use', 'error'),
   })
 
   // Suppliers
@@ -106,15 +116,34 @@ export function SettingsPage() {
   const saveSupplier = useMutation({
     mutationFn: (data: SupplierForm) =>
       supplierModal.editing ? apiClient.put(`/suppliers/${supplierModal.editing.id}`, data) : apiClient.post('/suppliers', data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['suppliers'] }); setSupplierModal({ open: false, editing: null }); resetSup(); showToast('Supplier saved!', 'success') },
-    onError: () => showToast('Failed to save supplier', 'error'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['suppliers'] })
+      qc.invalidateQueries({ queryKey: ['products'] })
+      setSupplierModal({ open: false, editing: null })
+      resetSup()
+      showToast('Supplier saved!', 'success')
+    },
+    onError: (err: any) => showToast(err.response?.data?.detail || 'Failed to save supplier', 'error'),
   })
 
   const deleteSupplier = useMutation({
     mutationFn: (id: number) => apiClient.delete(`/suppliers/${id}`),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['suppliers'] }); showToast('Supplier deleted', 'success') },
-    onError: () => showToast('Cannot delete supplier', 'error'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['suppliers'] })
+      qc.invalidateQueries({ queryKey: ['products'] })
+      showToast('Supplier deleted', 'success')
+    },
+    onError: (err: any) => showToast(err.response?.data?.detail || 'Cannot delete supplier', 'error'),
   })
+
+  const handleEditSupplier = (s: any) => {
+    setSupVal('name', s.name || '')
+    setSupVal('contact_person', s.contact_person || '')
+    setSupVal('phone', s.phone || '')
+    setSupVal('email', s.email || '')
+    setSupVal('address', s.address || '')
+    setSupplierModal({ open: true, editing: s })
+  }
 
   const changePassword = useMutation({
     mutationFn: (data: PasswordForm) => apiClient.put('/auth/change-password', {
@@ -133,7 +162,7 @@ export function SettingsPage() {
   ]
 
   return (
-    <motion.div variants={pageVariants} initial="hidden" animate="visible" className="p-6 space-y-6">
+    <motion.div variants={pageVariants} initial="hidden" animate="visible" className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -157,7 +186,7 @@ export function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-slate-100 rounded-xl p-1 w-fit">
+      <div className="flex flex-wrap gap-1 bg-slate-100 rounded-xl p-1 w-fit max-w-full">
         {tabs.map(tab => {
           const Icon = tab.icon
           return (
@@ -256,7 +285,7 @@ export function SettingsPage() {
 
           {categoryModal.open && (
             <div className="border-b border-slate-100 p-5 bg-blue-50">
-              <form onSubmit={handleCat((data) => addCategory.mutate(data))} className="flex gap-3 items-end">
+              <form onSubmit={handleCat((data) => addCategory.mutate(data))} className="flex flex-col sm:flex-row gap-3 sm:items-end">
                 <div className="flex-1">
                   <label className="text-xs font-medium text-slate-600 block mb-1">Category Name *</label>
                   <input {...regCat('name')} placeholder="e.g. Electronics"
@@ -325,7 +354,7 @@ export function SettingsPage() {
 
           {supplierModal.open && (
             <div className="border-b border-slate-100 p-5 bg-blue-50">
-              <form onSubmit={handleSup((data) => saveSupplier.mutate(data))} className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <form onSubmit={handleSup((data) => saveSupplier.mutate(data))} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-medium text-slate-600 block mb-1">Supplier Name *</label>
                   <input {...regSup('name')} placeholder="Company name"
@@ -397,10 +426,22 @@ export function SettingsPage() {
                         <td className="px-5 py-3 text-slate-500">{s.phone || '—'}</td>
                         <td className="px-5 py-3 text-slate-500">{s.email || '—'}</td>
                         <td className="px-5 py-3 text-right">
-                          <button onClick={() => deleteSupplier.mutate(s.id)}
-                            className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              onClick={() => handleEditSupplier(s)}
+                              className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
+                              title="Edit Supplier"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => deleteSupplier.mutate(s.id)}
+                              className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                              title="Delete Supplier"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

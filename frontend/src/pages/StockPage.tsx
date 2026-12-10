@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, LayoutGrid, List, Search, SlidersHorizontal,
-  Package, ArrowUpDown, RefreshCw
+  Package, ArrowUpDown, RefreshCw, CheckCircle, AlertCircle
 } from 'lucide-react';
 import { productsApi, type Product, type Category, type Supplier } from '../api/products';
 import { ProductCard } from '../components/products/ProductCard';
@@ -36,6 +36,36 @@ export const StockPage: React.FC = () => {
   const [adjustProduct, setAdjustProduct] = useState<Product | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+
+  const showToast = (type: 'success' | 'error', msg: string) => {
+    setToast({ type, msg });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  // Sync searchParams with state
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setShowAddModal(true);
+    }
+    const q = searchParams.get('search');
+    if (q !== null && q !== undefined) {
+      setSearch(q);
+    }
+    const statusParam = searchParams.get('stock_status') as StockFilter;
+    if (statusParam) {
+      setStockFilter(statusParam);
+    }
+  }, [searchParams]);
+
+  const handleCloseAddModal = () => {
+    setShowAddModal(false);
+    if (searchParams.get('action')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('action');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   // Fetch products
   const { data: productList, isLoading, refetch } = useQuery({
@@ -74,11 +104,12 @@ export const StockPage: React.FC = () => {
     if (!deleteProduct) return;
     try {
       setDeleting(true);
-      await productsApi.deleteProduct(deleteProduct.id);
+      const res = await productsApi.deleteProduct(deleteProduct.id);
       invalidate();
       setDeleteProduct(null);
-    } catch (err) {
-      console.error(err);
+      showToast('success', res.message || 'Product deleted');
+    } catch (err: any) {
+      showToast('error', err.response?.data?.detail || 'Failed to delete product');
     } finally {
       setDeleting(false);
     }
@@ -93,6 +124,23 @@ export const StockPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      {/* Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className={`fixed top-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold text-white ${
+              toast.type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'
+            }`}
+          >
+            {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+            {toast.msg}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
@@ -259,11 +307,14 @@ export const StockPage: React.FC = () => {
       {/* Modals */}
       <ProductFormModal
         isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
+        onClose={handleCloseAddModal}
         product={null}
         categories={categories}
         suppliers={suppliers}
-        onSuccess={invalidate}
+        onSuccess={() => {
+          invalidate();
+          showToast('success', 'Product added successfully!');
+        }}
       />
       <ProductFormModal
         isOpen={!!editProduct}
@@ -271,7 +322,10 @@ export const StockPage: React.FC = () => {
         product={editProduct}
         categories={categories}
         suppliers={suppliers}
-        onSuccess={invalidate}
+        onSuccess={() => {
+          invalidate();
+          showToast('success', 'Product updated successfully!');
+        }}
       />
       <ProductDetailModal
         isOpen={!!viewProduct}
@@ -284,7 +338,10 @@ export const StockPage: React.FC = () => {
         isOpen={!!adjustProduct}
         onClose={() => setAdjustProduct(null)}
         product={adjustProduct}
-        onSuccess={invalidate}
+        onSuccess={() => {
+          invalidate();
+          showToast('success', 'Stock updated successfully!');
+        }}
       />
       <ConfirmDialog
         isOpen={!!deleteProduct}

@@ -65,7 +65,7 @@ export interface ProductPayload {
   barcode?: string;
   category_id: number;
   supplier_id?: number | null;
-  image_url?: string;
+  image_url?: string | null;
   purchase_price: number;
   selling_price: number;
   quantity: number;

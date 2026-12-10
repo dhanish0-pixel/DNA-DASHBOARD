@@ -29,7 +29,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       whileHover={{ y: -4, transition: { duration: 0.2 } }}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col relative group"
+      className={`bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col relative group ${
+        showMenu ? 'z-40' : 'z-0'
+      }`}
     >
       {/* Top Bar with Status Dot & 3-Dots Menu */}
       <div className="p-3.5 pb-0 flex items-center justify-between z-10">
@@ -43,7 +45,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Action Menu */}
         <div className="relative">
           <button
-            onClick={() => setShowMenu(!showMenu)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowMenu(!showMenu);
+            }}
             className="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
           >
             <MoreVertical className="w-4 h-4" />
@@ -51,10 +56,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {showMenu && (
             <>
-              <div className="fixed inset-0 z-20" onClick={() => setShowMenu(false)} />
-              <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100">
+              <div
+                className="fixed inset-0 z-20"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowMenu(false);
+                }}
+              />
+              <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setShowMenu(false);
                     onView(product);
                   }}
@@ -64,7 +76,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   View Details
                 </button>
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setShowMenu(false);
                     onEdit(product);
                   }}
@@ -74,7 +87,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   Edit Product
                 </button>
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setShowMenu(false);
                     onAdjustStock(product);
                   }}
@@ -85,7 +99,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 </button>
                 <div className="my-1 border-t border-slate-100" />
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setShowMenu(false);
                     onDelete(product);
                   }}
@@ -180,7 +195,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
             {onAddToCart && product.quantity > 0 && (
               <button
-                onClick={() => onAddToCart(product)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddToCart(product);
+                }}
                 className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition-colors"
                 title="Add to Sale"
               >

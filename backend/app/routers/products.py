@@ -15,8 +15,6 @@ from app.schemas.product import (
     ProductListResponse,
     StockAdjustmentRequest
 )
-from app.schemas.category import CategoryResponse, CategoryCreate
-from app.schemas.supplier import SupplierResponse, SupplierCreate
 from app.services.auth_service import get_current_user
 from app.services.stock_service import record_movement, adjust_product_stock
 from app.utils.file_storage import save_product_image, delete_product_image
@@ -263,33 +261,3 @@ def adjust_stock(
 async def upload_image(file: UploadFile = File(...)):
     url = await save_product_image(file)
     return {"image_url": url, "filename": file.filename}
-
-# Category and Supplier helper endpoints
-@router.get("/categories", response_model=List[CategoryResponse])
-def get_categories(db: Session = Depends(get_db)):
-    return db.query(Category).order_by(Category.name.asc()).all()
-
-@router.post("/categories", response_model=CategoryResponse)
-def create_category(category_in: CategoryCreate, db: Session = Depends(get_db)):
-    existing = db.query(Category).filter(
-        or_(Category.name == category_in.name, Category.slug == category_in.slug)
-    ).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="Category name or slug already exists")
-    cat = Category(**category_in.model_dump())
-    db.add(cat)
-    db.commit()
-    db.refresh(cat)
-    return cat
-
-@router.get("/suppliers", response_model=List[SupplierResponse])
-def get_suppliers(db: Session = Depends(get_db)):
-    return db.query(Supplier).order_by(Supplier.name.asc()).all()
-
-@router.post("/suppliers", response_model=SupplierResponse)
-def create_supplier(supplier_in: SupplierCreate, db: Session = Depends(get_db)):
-    sup = Supplier(**supplier_in.model_dump())
-    db.add(sup)
-    db.commit()
-    db.refresh(sup)
-    return sup

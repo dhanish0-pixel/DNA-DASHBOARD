@@ -4,6 +4,7 @@ from typing import List, Optional
 import re
 from app.database import get_db
 from app.models.category import Category
+from app.models.product import Product
 from app.services.auth_service import get_current_user
 from app.models.user import User
 from pydantic import BaseModel
@@ -56,6 +57,9 @@ def delete_category(category_id: int, db: Session = Depends(get_db), current_use
     cat = db.query(Category).filter(Category.id == category_id).first()
     if not cat:
         raise HTTPException(status_code=404, detail="Category not found")
+    linked_count = db.query(Product).filter(Product.category_id == category_id).count()
+    if linked_count > 0:
+        raise HTTPException(status_code=400, detail=f"Cannot delete category: {linked_count} product(s) are assigned to it")
     db.delete(cat)
     db.commit()
     return {"message": "Category deleted"}

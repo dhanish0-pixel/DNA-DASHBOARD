@@ -49,7 +49,7 @@ export const ReportsPage: React.FC = () => {
           <h2 className="text-xl font-bold text-slate-900">Reports & Analytics</h2>
           <p className="text-xs text-slate-500 mt-0.5">Generate, view, and export business reports</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <a href={reportsApi.getExportCsvUrl('sales')} download className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50 shadow-xs transition-colors">
             <Download className="w-3.5 h-3.5" />
             Export Sales CSV
@@ -251,7 +251,7 @@ export const ReportsPage: React.FC = () => {
                             <td className="py-3 px-4 font-semibold text-slate-700">{c.formatted_revenue}</td>
                             <td className="py-3 px-4 font-bold text-emerald-600">{c.formatted_profit}</td>
                             <td className="py-3 px-4">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <div className="w-20 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                                   <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(100, c.margin_percent)}%` }} />
                                 </div>
